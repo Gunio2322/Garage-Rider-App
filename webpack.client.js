@@ -44,6 +44,13 @@ module.exports = {
       }
     ]
   },
+  resolve: {
+    extensions: ['.js', '.jsx'],
+    fallback: {
+      "fs": false,
+      "path": false
+    }
+  },
   plugins: [
     new MiniCssExtractPlugin({
       filename: 'styles.[contenthash].css'

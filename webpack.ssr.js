@@ -23,15 +23,21 @@ module.exports = {
       {
         test: /\.css$/,
         use: ['ignore-loader']
+      },
+      {
+        test: /\.md$/,
+        type: 'asset/source'
       }
     ]
   },
   resolve: {
-    extensions: ['.js', '.jsx']
+    extensions: ['.js', '.jsx', '.md']
   },
   externals: {
     'react': 'react',
     'react-dom': 'react-dom',
-    'react-router-dom': 'react-router-dom'
+    'react-router-dom': 'react-router-dom',
+    'marked': 'marked',
+    'dompurify': 'dompurify'
   }
 };

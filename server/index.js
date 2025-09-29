@@ -2,6 +2,8 @@ const express = require('express');
 const React = require('react');
 const { renderToString } = require('react-dom/server');
 const path = require('path');
+const fs = require('fs');
+const blogRouter = require('./blogRouter');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -10,6 +12,28 @@ const PORT = process.env.PORT || 3000;
 app.use('/static', express.static(path.resolve(__dirname, '../dist/client')));
 app.use('/assets', express.static(path.resolve(__dirname, '../src/assets')));
 app.use(express.static(path.resolve(__dirname, '../public')));
+
+// Router dla postów bloga
+app.use('/blog/posts', blogRouter);
+
+// Funkcja do odczytania nazw bundli z katalogu dist/client
+const getBundleFiles = () => {
+  try {
+    const clientDir = path.resolve(__dirname, '../dist/client');
+    const files = fs.readdirSync(clientDir);
+    
+    const jsFiles = files.filter(file => file.endsWith('.js') && file.startsWith('bundle.'));
+    const cssFiles = files.filter(file => file.endsWith('.css') && file.startsWith('styles.'));
+    
+    return {
+      js: jsFiles,
+      css: cssFiles
+    };
+  } catch (error) {
+    console.error('Błąd odczytu bundli:', error);
+    return { js: [], css: [] };
+  }
+};
 
 // Importowanie komponentu App (wymagane po bundlowaniu)
 let ServerApp;
@@ -22,7 +46,18 @@ try {
 }
 
 // Template HTML
-const getHTMLTemplate = (reactContent) => `
+const getHTMLTemplate = (reactContent) => {
+  const bundles = getBundleFiles();
+  
+  const jsScripts = bundles.js.map(file => 
+    `<script src="/static/${file}"></script>`
+  ).join('\n    ');
+  
+  const cssLinks = bundles.css.map(file => 
+    `<link rel="stylesheet" href="/static/${file}">`
+  ).join('\n    ');
+
+  return `
 <!DOCTYPE html>
 <html lang="pl">
 <head>
@@ -37,6 +72,7 @@ const getHTMLTemplate = (reactContent) => `
     
     <!-- CSS -->
     <link rel="stylesheet" href="/assets/css/style.css">
+    ${cssLinks}
     
     <!-- External Libraries -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -61,11 +97,11 @@ const getHTMLTemplate = (reactContent) => `
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     
     <!-- App Bundle -->
-    <script src="/static/bundle.4d652161ec9b7691e6ac.js"></script>
-    <script src="/static/bundle.ae22935b7c085c4802b7.js"></script>
+    ${jsScripts}
 </body>
 </html>
 `;
+};
 
 // SSR Route Handler
 app.get('*', (req, res) => {
@@ -96,8 +132,11 @@ app.get('*', (req, res) => {
 });
 
 // Uruchomienie serwera
-app.listen(PORT, () => {
-  console.log(`🏍️  Garage Rider SSR Server running on http://localhost:${PORT}`);
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`🏍️  Garage Rider SSR Server running on:`);
+  console.log(`   Local:   http://localhost:${PORT}`);
+  console.log(`   Network: http://192.168.8.101:${PORT}`);
+  console.log(`   Mobile:  http://192.168.8.101:${PORT}`);
 });
 
 module.exports = app;
