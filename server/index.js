@@ -61,14 +61,14 @@ const getHTMLTemplate = (reactContent) => `
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     
     <!-- App Bundle -->
-    <script src="/static/bundle.4d652161ec9b7691e6ac.js"></script>
-    <script src="/static/bundle.ae22935b7c085c4802b7.js"></script>
+    <script src="/static/bundle.fe4f9d22820ebc4ceeb1.js"></script>
+    <script src="/static/bundle.12107fbef697eb8ee89e.js"></script>
 </body>
 </html>
 `;
 
-// SSR Route Handler
-app.get('*', (req, res) => {
+// SSR Middleware - obsługuje wszystkie żądania, które nie zostały obsłużone przez pliki statyczne
+app.use((req, res, next) => {
   try {
     const context = {};
     
