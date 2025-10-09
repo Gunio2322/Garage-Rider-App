@@ -2,6 +2,7 @@ const express = require('express');
 const React = require('react');
 const { renderToString } = require('react-dom/server');
 const path = require('path');
+const fs = require('fs');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -19,6 +20,16 @@ try {
 } catch (error) {
   console.log('ServerApp component not built yet. Run npm run build first.');
   ServerApp = () => React.createElement('div', null, 'Please run npm run build first');
+}
+
+// Funkcja do pobierania nazwy bundla JS
+function getBundleScripts() {
+  const clientDir = path.resolve(__dirname, '../dist/client');
+  const files = fs.readdirSync(clientDir);
+  return files
+    .filter(f => f.endsWith('.js'))
+    .map(f => `<script src="/static/${f}"></script>`)
+    .join('\n');
 }
 
 // Template HTML
@@ -59,10 +70,7 @@ const getHTMLTemplate = (reactContent) => `
     
     <!-- External Scripts -->
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-    
-    <!-- App Bundle -->
-    <script src="/static/bundle.fe4f9d22820ebc4ceeb1.js"></script>
-    <script src="/static/bundle.12107fbef697eb8ee89e.js"></script>
+    ${getBundleScripts()}
 </body>
 </html>
 `;

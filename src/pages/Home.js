@@ -1,3 +1,4 @@
+import React from 'react';
 import { useEffect } from 'react';
 import Head from '../components/Head';
 import Layout from '../components/Layout';
