@@ -74,7 +74,7 @@ p {
 
 /* ===== UTILITIES ===== */
 .container {
-    max-width: 1200px;
+    max-width: 800px;
     margin: 0 auto;
     padding: var(--container-padding);
 }
@@ -764,6 +764,149 @@ p {
 .back-to-top:hover {
     background: var(--midnight-blue);
     transform: translateY(-3px);
+}
+
+/* ===== ADMIN PANEL ===== */
+.admin-panel {
+  max-width: 900px;
+  margin: 40px auto;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 6px 32px rgba(44,44,44,0.08);
+  padding: 40px 32px 32px 32px;
+}
+
+.admin-panel h2 {
+  font-size: 2rem;
+  color: var(--candy-apple-red);
+  margin-bottom: 30px;
+  text-align: center;
+  letter-spacing: 1px;
+}
+
+.admin-panel button,
+.admin-panel input[type="submit"] {
+  background: var(--candy-apple-red);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 10px 22px;
+  font-size: 1rem;
+  font-family: var(--font-heading);
+  font-weight: 500;
+  margin: 8px 8px 8px 0;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.admin-panel button:hover,
+.admin-panel input[type="submit"]:hover {
+  background: var(--midnight-blue);
+}
+
+.admin-panel form {
+  margin-bottom: 40px;
+  background: var(--cream-white);
+  padding: 24px 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 12px rgba(44,44,44,0.04);
+}
+
+.admin-panel label {
+  font-weight: 500;
+  color: var(--midnight-blue);
+  margin-bottom: 6px;
+  display: block;
+}
+
+.admin-panel input,
+.admin-panel textarea {
+  width: 100%;
+  padding: 10px 14px;
+  margin-bottom: 18px;
+  border: 1.5px solid var(--light-gray);
+  border-radius: 6px;
+  font-size: 1rem;
+  background: #faf7f2;
+  transition: border-color 0.2s;
+}
+
+.admin-panel input:focus,
+.admin-panel textarea:focus {
+  border-color: var(--candy-apple-red);
+  outline: none;
+}
+
+.admin-panel .editor-content {
+  min-height: 160px;
+  border: 1.5px solid var(--light-gray);
+  border-radius: 6px;
+  background: #faf7f2;
+  padding: 10px;
+  margin-bottom: 18px;
+}
+
+.admin-panel .editor-toolbar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.admin-panel .editor-toolbar button {
+  background: var(--light-gray);
+  border: none;
+  border-radius: 4px;
+  padding: 6px 10px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.admin-panel .editor-toolbar button:hover,
+.admin-panel .editor-toolbar button[aria-pressed="true"] {
+  background: var(--candy-apple-red);
+  color: #fff;
+}
+
+.admin-panel .blog-list {
+  margin-top: 30px;
+}
+
+.admin-panel .blog-list ul {
+  list-style: none;
+  padding: 10px; /* bylo 0*/
+}
+
+.admin-panel .blog-list li {
+  background: var(--pearl-white);
+  border-radius: 6px;
+  margin-bottom: 14px;
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 1px 6px rgba(44,44,44,0.04);
+}
+
+.admin-panel .blog-list .blog-title {
+  font-weight: 600;
+  color: var(--midnight-blue);
+}
+
+.admin-panel .blog-list button {
+  margin-left: 10px;
+  padding: 6px 12px;
+  border-radius: 4px;
+  border: none;
+  background: var(--candy-apple-red);
+  color: #fff;
+  cursor: pointer;
+  font-size: 0.95rem;
+  transition: background 0.2s;
+}
+
+.admin-panel .blog-list button:hover {
+  background: var(--midnight-blue);
 }
 
 /* ===== RESPONSIVE DESIGN ===== */

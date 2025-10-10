@@ -1,8 +1,9 @@
-import { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import Head from '../components/Head';
 import Layout from '../components/Layout';
 
-const BlogCard = ({ title, excerpt, category, date, readTime, featured = false, delay = 0 }) => (
+const BlogCard = ({ id, title, excerpt, category, date, readTime, featured = false, delay = 0 }) => (
   <article className={`blog-card ${featured ? 'featured' : ''}`} data-aos="fade-up" data-aos-delay={delay}>
     <div className="blog-image">
       <div className="image-placeholder">
@@ -13,7 +14,7 @@ const BlogCard = ({ title, excerpt, category, date, readTime, featured = false, 
     </div>
     <div className="blog-content">
       <h3 className="blog-title">{title}</h3>
-      <p className="blog-excerpt">{excerpt}</p>
+      {/* <p className="blog-excerpt">{excerpt}</p> */}
       <div className="blog-meta">
         <span className="blog-date">
           <i className="fas fa-calendar"></i>
@@ -24,16 +25,35 @@ const BlogCard = ({ title, excerpt, category, date, readTime, featured = false, 
           {readTime}
         </span>
       </div>
-      <a href="#" className="btn btn-outline">
+      <Link to={`/blog/${id}`} className="btn btn-outline">
         <i className="fas fa-arrow-right"></i>
         Czytaj więcej
-      </a>
+      </Link>
     </div>
   </article>
 );
 
 const Blog = () => {
+  const [blogPosts, setBlogPosts] = useState([]);
+
   useEffect(() => {
+    // Pobierz posty z API
+    fetch('/api/blog')
+      .then(res => res.json())
+      .then(data => {
+        // Zamień dane z bazy na format oczekiwany przez BlogCard
+        const posts = data.map(post => ({
+          id: post._id, // Poprawka: użyj _id z MongoDB
+          title: post.title,
+          // excerpt: post.content.length > 150 ? post.content.slice(0, 150) + '...' : post.content,
+          category: post.category || 'Blog',
+          date: new Date(post.createdAt).toLocaleDateString('pl-PL'),
+          readTime: Math.max(1, Math.round(post.content.length / 800)) + ' min czytania',
+          featured: false
+        }));
+        setBlogPosts(posts);
+      });
+
     if (typeof AOS !== 'undefined') {
       AOS.init({
         duration: 800,
@@ -43,52 +63,6 @@ const Blog = () => {
       });
     }
   }, []);
-
-  const blogPosts = [
-    {
-      title: "Harley Sportster '53 - Powrót do Korzeni",
-      excerpt: "Restauracja klasycznego Sportster'a z 1953 roku. Oryginalny lakier, chromowane detale i dusza American Dream w każdym centymetrze. Ten projekt to prawdziwa podróż w czasie do złotej ery amerykańskiego motocyklizmu.",
-      category: "Custom Build",
-      date: "15 września 2024",
-      readTime: "8 min czytania",
-      featured: true
-    },
-    {
-      title: "Jak Zacząć Przygodę z Custom'em",
-      excerpt: "Pierwszy motocykl do customowania? Sprawdź moje porady dla początkujących. Od wyboru maszyny po podstawowe narzędzia.",
-      category: "Poradnik",
-      date: "10 września 2024",
-      readTime: "12 min czytania"
-    },
-    {
-      title: "Kolory Ameryki Lat 50. - Przewodnik",
-      excerpt: "Candy Apple Red, Pearl White, Midnight Blue - odkryj palety kolorów które definiowały amerykański styl motoryzacyjny.",
-      category: "Inspiracje",
-      date: "5 września 2024",
-      readTime: "6 min czytania"
-    },
-    {
-      title: "Sekrety Tuningu Silnika V-Twin",
-      excerpt: "Jak wycisnąć maksimum z klasycznego silnika V-Twin? Moje sprawdzone metody i modyfikacje dla lepszej wydajności.",
-      category: "Warsztat",
-      date: "28 sierpnia 2024",
-      readTime: "15 min czytania"
-    },
-    {
-      title: "Legendy Route 66 - Motocykle Marzeń",
-      excerpt: "Historia legendarnych motocykli, które przemierzały Route 66 w latach 50. i 60. Indian Chief, Harley Panhead i inne klasyki.",
-      category: "Historia",
-      date: "20 sierpnia 2024",
-      readTime: "10 min czytania"
-    },
-    {
-      title: "Bobber z Indian Scout - Metamorfoza",
-      excerpt: "Kompletna przebudowa Indian Scout na stylowego bobber'a. Minimalistyczne podejście i maksymalny efekt wizualny.",
-      category: "Projekt",
-      date: "12 sierpnia 2024",
-      readTime: "14 min czytania"
-    }
-  ];
 
   return (
     <Layout>
