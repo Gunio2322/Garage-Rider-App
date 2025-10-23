@@ -2,14 +2,16 @@ const express = require('express');
 const React = require('react');
 const { renderToString } = require('react-dom/server');
 const path = require('path');
+const mongoose = require('mongoose');
+const fs = require('fs');
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3001;
 
 // Middleware dla plików statycznych
 app.use('/static', express.static(path.resolve(__dirname, '../dist/client')));
 app.use('/assets', express.static(path.resolve(__dirname, '../src/assets')));
-app.use(express.static(path.resolve(__dirname, '../public')));
+// app.use(express.static(path.resolve(__dirname, '../public')));
 
 // Importowanie komponentu App (wymagane po bundlowaniu)
 let ServerApp;
@@ -22,50 +24,18 @@ try {
 }
 
 // Template HTML
-const getHTMLTemplate = (reactContent) => `
-<!DOCTYPE html>
-<html lang="pl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Garage Rider - American Dream Custom Motorcycles</title>
-    
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Roboto+Slab:wght@300;400;500;700&family=Oswald:wght@300;400;500;600&display=swap" rel="stylesheet">
-    
-    <!-- CSS -->
-    <link rel="stylesheet" href="/assets/css/style.css">
-    
-    <!-- External Libraries -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="https://unpkg.com/aos@2.3.1/dist/aos.css">
-    
-    <!-- Meta Tags -->
-    <meta name="description" content="Garage Rider - Pasja do amerykańskich motocykli. Custom builds, restauracje i vintage classics w stylu lat 50.">
-    <meta name="keywords" content="motocykle, harley davidson, custom, americana, vintage, garage, custom build">
-    
-    <!-- Open Graph -->
-    <meta property="og:title" content="Garage Rider - American Dream Custom Motorcycles">
-    <meta property="og:description" content="Pasja do amerykańskich motocykli. Custom builds, restauracje i vintage classics.">
-    <meta property="og:type" content="website">
-    
-    <!-- Favicon -->
-    <link rel="icon" type="image/x-icon" href="/assets/images/favicon.ico">
-</head>
-<body>
-    <div id="root">${reactContent}</div>
-    
-    <!-- External Scripts -->
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-    
-    <!-- App Bundle -->
-    <script src="/static/bundle.4d652161ec9b7691e6ac.js"></script>
-    <script src="/static/bundle.ae22935b7c085c4802b7.js"></script>
-</body>
-</html>
-`;
+const getHTMLTemplate = (reactContent) => {
+  // Wczytaj index.html wygenerowany przez HtmlWebpackPlugin
+  let template = fs.readFileSync(
+    path.resolve(__dirname, '../dist/client/index.html'),
+    'utf8'
+  );
+  // Podmień <div id="root"></div> na <div id="root">${reactContent}</div>
+  return template.replace(
+    '<div id="root"></div>',
+    `<div id="root">${reactContent}</div>`
+  );
+};
 
 // SSR Route Handler
 app.get('*', (req, res) => {
@@ -96,8 +66,23 @@ app.get('*', (req, res) => {
 });
 
 // Uruchomienie serwera
-app.listen(PORT, () => {
-  console.log(`🏍️  Garage Rider SSR Server running on http://localhost:${PORT}`);
-});
+// app.listen(PORT, () => {
+//   console.log(`🏍️  Garage Rider SSR Server running on http://localhost:${PORT}`);
+// });
+
+// MongoDB connection and backend server
+mongoose.connect('mongodb://localhost:27017/garage-blog')
+  .then(() => {
+    app.listen(PORT, () => {
+      console.log('Backend running on http://localhost:3001');
+    });
+  })
+  .catch(err => {
+    console.error('MongoDB connection error:', err);
+  });
+
+const postsRouter = require('./routes/posts');
+app.use(express.json());
+app.use('/api/posts', postsRouter);
 
 module.exports = app;
